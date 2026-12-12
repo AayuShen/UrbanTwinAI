@@ -304,7 +304,7 @@ function App() {
             {navigation.find(n => n.id === active)?.label}
           </div>
 
-          <div className="topbar-actions"><button type="button" className="workspace-search-trigger" aria-haspopup="dialog" aria-controls="workspace-switcher" aria-expanded={workspaceSearchOpen} onClick={() => { setWorkspaceQuery(''); setWorkspaceSelection(0); setWorkspaceSearchOpen(true) }}><Search size={16}/><span>Find a workspace</span><kbd>⌘ / Ctrl K</kbd></button><button type="button" className="theme-toggle" aria-label="Dark mode" aria-pressed={theme === 'dark'} onClick={() => setTheme(t => t === 'dark' ? 'light' : 'dark')}>{theme === 'dark' ? <Sun size={18}/> : <Moon size={18}/>}<span>{theme === 'dark' ? 'Light mode' : 'Dark mode'}</span></button><div className="location">
+          <div className="topbar-actions"><button type="button" className="workspace-search-trigger" aria-label="Find a workspace" aria-haspopup="dialog" aria-controls="workspace-switcher" aria-expanded={workspaceSearchOpen} onClick={() => { setWorkspaceQuery(''); setWorkspaceSelection(0); setWorkspaceSearchOpen(true) }}><Search size={16}/><span>Find a workspace</span><kbd>⌘ / Ctrl K</kbd></button><button type="button" className="theme-toggle" aria-label="Dark mode" aria-pressed={theme === 'dark'} onClick={() => setTheme(t => t === 'dark' ? 'light' : 'dark')}>{theme === 'dark' ? <Sun size={18}/> : <Moon size={18}/>}<span>{theme === 'dark' ? 'Light mode' : 'Dark mode'}</span></button><div className="location">
             <MapPin size={15}/>
             {city?.name ?? 'Nagpur'}, India
           </div></div>
@@ -504,4 +504,5 @@ function App() {
 }
 
 export default App
+
 
