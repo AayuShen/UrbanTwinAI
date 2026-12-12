@@ -295,7 +295,7 @@ function App() {
             {navigation.find(n => n.id === active)?.label}
           </div>
 
-          <div className="topbar-actions"><button type="button" className="workspace-search-trigger" aria-haspopup="dialog" onClick={() => { setWorkspaceQuery(''); setWorkspaceSearchOpen(true) }}><Search size={16}/><span>Find a workspace</span><kbd>⌘ / Ctrl K</kbd></button><button type="button" className="theme-toggle" aria-label="Dark mode" aria-pressed={theme === 'dark'} onClick={() => setTheme(t => t === 'dark' ? 'light' : 'dark')}>{theme === 'dark' ? <Sun size={18}/> : <Moon size={18}/>}<span>{theme === 'dark' ? 'Light mode' : 'Dark mode'}</span></button><div className="location">
+          <div className="topbar-actions"><button type="button" className="workspace-search-trigger" aria-haspopup="dialog" aria-controls="workspace-switcher" aria-expanded={workspaceSearchOpen} onClick={() => { setWorkspaceQuery(''); setWorkspaceSearchOpen(true) }}><Search size={16}/><span>Find a workspace</span><kbd>⌘ / Ctrl K</kbd></button><button type="button" className="theme-toggle" aria-label="Dark mode" aria-pressed={theme === 'dark'} onClick={() => setTheme(t => t === 'dark' ? 'light' : 'dark')}>{theme === 'dark' ? <Sun size={18}/> : <Moon size={18}/>}<span>{theme === 'dark' ? 'Light mode' : 'Dark mode'}</span></button><div className="location">
             <MapPin size={15}/>
             {city?.name ?? 'Nagpur'}, India
           </div></div>
@@ -474,7 +474,7 @@ function App() {
           <span>Research edition</span>
         </footer>
       </main>
-      <dialog ref={switcher} className="workspace-switcher" aria-labelledby="workspace-switcher-title" onClose={() => setWorkspaceSearchOpen(false)} onClick={event => { if (event.target === event.currentTarget) setWorkspaceSearchOpen(false) }}>
+      <dialog id="workspace-switcher" ref={switcher} className="workspace-switcher" aria-labelledby="workspace-switcher-title" onClose={() => setWorkspaceSearchOpen(false)} onClick={event => { if (event.target === event.currentTarget) setWorkspaceSearchOpen(false) }}>
         <div className="workspace-switcher-heading"><div><span className="eyebrow">URBANTWIN AI</span><h2 id="workspace-switcher-title">Find a workspace</h2></div><button type="button" className="workspace-switcher-close" aria-label="Close workspace search" onClick={() => setWorkspaceSearchOpen(false)}><X size={18}/></button></div>
         <label className="workspace-switcher-input"><Search size={18}/><span className="visually-hidden">Search workspaces</span><input autoFocus type="search" value={workspaceQuery} onChange={event => setWorkspaceQuery(event.target.value)} placeholder="Search by workspace name" /></label>
         <div className="workspace-switcher-results" aria-label="Matching workspaces">
@@ -491,3 +491,4 @@ function App() {
 }
 
 export default App
+
