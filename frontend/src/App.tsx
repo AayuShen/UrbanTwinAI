@@ -7,7 +7,7 @@ import {
   PanelLeftOpen, MapPin, Activity, Building2,
   Database, Globe2, ChevronRight, CarFront,
   Leaf, Droplets, Zap, Satellite, Shield,
-  Brain, Box, Sun, Moon
+  Brain, Box, Sun, Moon, Search, X
 } from 'lucide-react'
 import 'leaflet/dist/leaflet.css'
 import './App.css'
@@ -144,6 +144,9 @@ function App() {
   const [collapsed, setCollapsed] = useState(false)
   const [active, setActive] = useState(() => navigation.find(n => n.id === window.location.hash.slice(1))?.id ?? 'overview')
   const workspace = useRef<HTMLElement>(null)
+  const switcher = useRef<HTMLDialogElement>(null)
+  const [workspaceSearchOpen, setWorkspaceSearchOpen] = useState(false)
+  const [workspaceQuery, setWorkspaceQuery] = useState('')
   useEffect(() => {
     const sync = () => setActive(navigation.find(n => n.id === window.location.hash.slice(1))?.id ?? 'overview')
     window.addEventListener('hashchange', sync)
@@ -151,6 +154,23 @@ function App() {
     return () => { window.removeEventListener('hashchange', sync); window.removeEventListener('popstate', sync) }
   }, [])
   useEffect(() => { workspace.current?.scrollTo({top: 0, behavior: 'instant'}); window.scrollTo({top: 0, behavior: 'instant'}) }, [active])
+  useEffect(() => {
+    const dialog = switcher.current
+    if (!dialog) return
+    if (workspaceSearchOpen && !dialog.open) dialog.showModal()
+    if (!workspaceSearchOpen && dialog.open) dialog.close()
+  }, [workspaceSearchOpen])
+  useEffect(() => {
+    const openSwitcher = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        setWorkspaceQuery('')
+        setWorkspaceSearchOpen(true)
+      }
+    }
+    window.addEventListener('keydown', openSwitcher)
+    return () => window.removeEventListener('keydown', openSwitcher)
+  }, [])
   const [mapMode, setMapMode] = useState<'2D' | '3D'>('2D')
   const [city, setCity] = useState<City | null>(null)
   const [modules, setModules] = useState<Module[]>([])
@@ -275,7 +295,7 @@ function App() {
             {navigation.find(n => n.id === active)?.label}
           </div>
 
-          <div className="topbar-actions"><button type="button" className="theme-toggle" aria-label="Dark mode" aria-pressed={theme === 'dark'} onClick={() => setTheme(t => t === 'dark' ? 'light' : 'dark')}>{theme === 'dark' ? <Sun size={18}/> : <Moon size={18}/>}<span>{theme === 'dark' ? 'Light mode' : 'Dark mode'}</span></button><div className="location">
+          <div className="topbar-actions"><button type="button" className="workspace-search-trigger" aria-haspopup="dialog" onClick={() => { setWorkspaceQuery(''); setWorkspaceSearchOpen(true) }}><Search size={16}/><span>Find a workspace</span><kbd>⌘ / Ctrl K</kbd></button><button type="button" className="theme-toggle" aria-label="Dark mode" aria-pressed={theme === 'dark'} onClick={() => setTheme(t => t === 'dark' ? 'light' : 'dark')}>{theme === 'dark' ? <Sun size={18}/> : <Moon size={18}/>}<span>{theme === 'dark' ? 'Light mode' : 'Dark mode'}</span></button><div className="location">
             <MapPin size={15}/>
             {city?.name ?? 'Nagpur'}, India
           </div></div>
@@ -454,6 +474,18 @@ function App() {
           <span>Research edition</span>
         </footer>
       </main>
+      <dialog ref={switcher} className="workspace-switcher" aria-labelledby="workspace-switcher-title" onClose={() => setWorkspaceSearchOpen(false)} onClick={event => { if (event.target === event.currentTarget) setWorkspaceSearchOpen(false) }}>
+        <div className="workspace-switcher-heading"><div><span className="eyebrow">URBANTWIN AI</span><h2 id="workspace-switcher-title">Find a workspace</h2></div><button type="button" className="workspace-switcher-close" aria-label="Close workspace search" onClick={() => setWorkspaceSearchOpen(false)}><X size={18}/></button></div>
+        <label className="workspace-switcher-input"><Search size={18}/><span className="visually-hidden">Search workspaces</span><input autoFocus type="search" value={workspaceQuery} onChange={event => setWorkspaceQuery(event.target.value)} placeholder="Search by workspace name" /></label>
+        <div className="workspace-switcher-results" aria-label="Matching workspaces">
+          {navigation.filter(item => item.label.toLowerCase().includes(workspaceQuery.trim().toLowerCase())).map(item => {
+            const Icon = item.icon
+            return <button type="button" key={item.id} aria-current={item.id === active ? 'page' : undefined} onClick={() => { if (window.location.hash !== `#${item.id}`) window.history.pushState(null, '', `#${item.id}`); setActive(item.id); setWorkspaceSearchOpen(false) }}><Icon size={19}/><span>{item.label}</span>{item.id === active ? <small>Current</small> : <ChevronRight size={16}/>}</button>
+          })}
+          {navigation.every(item => !item.label.toLowerCase().includes(workspaceQuery.trim().toLowerCase())) && <p className="workspace-switcher-empty" role="status">No workspace matches “{workspaceQuery}”.</p>}
+        </div>
+        <div className="workspace-switcher-hint"><span><kbd>Esc</kbd> to close</span><span>Search all {navigation.length} workspaces</span></div>
+      </dialog>
     </div>
   )
 }
