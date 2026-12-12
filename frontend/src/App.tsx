@@ -1,6 +1,6 @@
 import { Radar } from 'lucide-react'
 import { TrafficCone } from 'lucide-react'
-import { lazy, Suspense, useEffect, useState, useRef } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState, useRef } from 'react'
 import { MapContainer, TileLayer, CircleMarker, Popup, useMap } from 'react-leaflet'
 import {
   LayoutDashboard, Map, Layers, PanelLeftClose,
@@ -138,6 +138,13 @@ function MapResize() {
   return null
 }
 
+function loadRecentWorkspaceIds(): string[] {
+  try {
+    const saved: unknown = JSON.parse(localStorage.getItem('urbantwin-recent-workspaces') ?? '[]')
+    return Array.isArray(saved) ? saved.filter((id: unknown): id is string => typeof id === 'string' && navigation.some(item => item.id === id)).slice(0, 5) : []
+  } catch { return [] }
+}
+
 function App() {
   const [theme, setTheme] = useState<'light' | 'dark'>(() => { try { return localStorage.getItem('urbantwin-theme') === 'dark' ? 'dark' : 'light' } catch { return 'light' } })
   useEffect(() => { try { localStorage.setItem('urbantwin-theme', theme) } catch { /* storage unavailable */ } }, [theme])
@@ -149,25 +156,23 @@ function App() {
   const [workspaceQuery, setWorkspaceQuery] = useState('')
   const [workspaceSelection, setWorkspaceSelection] = useState(0)
   const [recentWorkspaceIds, setRecentWorkspaceIds] = useState<string[]>(() => {
-    try {
-      const saved: unknown = JSON.parse(localStorage.getItem('urbantwin-recent-workspaces') ?? '[]')
-      return Array.isArray(saved) ? saved.filter((id: unknown): id is string => typeof id === 'string' && navigation.some(item => item.id === id)).slice(0, 5) : []
-    } catch { return [] }
+    const current = navigation.find(item => item.id === window.location.hash.slice(1))?.id ?? 'overview'
+    return [current, ...loadRecentWorkspaceIds().filter(id => id !== current)].slice(0, 5)
   })
+  const activateWorkspace = useCallback((id: string) => {
+    setActive(id)
+    setRecentWorkspaceIds(previous => previous[0] === id ? previous : [id, ...previous.filter(item => item !== id)].slice(0, 5))
+  }, [])
   useEffect(() => {
-    const sync = () => setActive(navigation.find(n => n.id === window.location.hash.slice(1))?.id ?? 'overview')
+    const sync = () => activateWorkspace(navigation.find(n => n.id === window.location.hash.slice(1))?.id ?? 'overview')
     window.addEventListener('hashchange', sync)
     window.addEventListener('popstate', sync)
     return () => { window.removeEventListener('hashchange', sync); window.removeEventListener('popstate', sync) }
-  }, [])
+  }, [activateWorkspace])
   useEffect(() => { workspace.current?.scrollTo({top: 0, behavior: 'instant'}); window.scrollTo({top: 0, behavior: 'instant'}) }, [active])
   useEffect(() => {
-    setRecentWorkspaceIds(previous => {
-      const next = [active, ...previous.filter(id => id !== active)].slice(0, 5)
-      try { localStorage.setItem('urbantwin-recent-workspaces', JSON.stringify(next)) } catch { /* storage unavailable */ }
-      return next
-    })
-  }, [active])
+    try { localStorage.setItem('urbantwin-recent-workspaces', JSON.stringify(recentWorkspaceIds)) } catch { /* storage unavailable */ }
+  }, [recentWorkspaceIds])
   useEffect(() => {
     const dialog = switcher.current
     if (!dialog) return
@@ -255,7 +260,7 @@ function App() {
 
   function openWorkspace(id: string) {
     if (window.location.hash !== `#${id}`) window.history.pushState(null, '', `#${id}`)
-    setActive(id)
+    activateWorkspace(id)
     setWorkspaceSearchOpen(false)
   }
 
@@ -295,7 +300,7 @@ function App() {
               aria-label={item.label}
               aria-current={active === item.id ? 'page' : undefined}
               className={active === item.id ? 'active' : ''}
-              onClick={event => { event.preventDefault(); if (window.location.hash !== '#' + item.id) window.history.pushState(null, '', '#' + item.id); setActive(item.id) }}
+              onClick={event => { event.preventDefault(); if (window.location.hash !== '#' + item.id) window.history.pushState(null, '', '#' + item.id); activateWorkspace(item.id) }}
             >
               <item.icon size={19}/>
               {!collapsed && <span>{item.label}</span>}
@@ -379,10 +384,10 @@ function App() {
         </section>
 
         <section className="city-atlas" aria-label="Nagpur spatial overview">
-          <div className="city-atlas-copy"><div className="eyebrow">01 / CITY ATLAS</div><h2>Explore Nagpur in context.</h2><p>Inspect mapped buildings, urban infrastructure and the pilot study area through the spatial explorer.</p><button onClick={() => {setMapMode('3D'); window.history.pushState(null, '', '#city-map'); setActive('city-map')}}>Open 3D digital twin <ChevronRight size={18}/></button></div>
+          <div className="city-atlas-copy"><div className="eyebrow">01 / CITY ATLAS</div><h2>Explore Nagpur in context.</h2><p>Inspect mapped buildings, urban infrastructure and the pilot study area through the spatial explorer.</p><button onClick={() => {setMapMode('3D'); window.history.pushState(null, '', '#city-map'); activateWorkspace('city-map')}}>Open 3D digital twin <ChevronRight size={18}/></button></div>
           {!city && <div className="loading" role="status">Waiting for city data…</div>}
           {city && <MapContainer center={[city.latitude, city.longitude]} zoom={12} scrollWheelZoom={false} style={{height: '340px', width: '100%'}}><MapResize/><TileLayer attribution="&copy; OpenStreetMap contributors" url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"/><CircleMarker center={[city.latitude, city.longitude]} radius={7} pathOptions={{color:'#365B48',fillColor:'#B86C4C',fillOpacity:0.8}}><Popup>{city.name}, {city.state}</Popup></CircleMarker></MapContainer>}
-        </section><h2 className="workspace-directory-title">Explore the city workspaces</h2><section className="workspace-launcher">{navigation.filter(n => n.id !== 'overview').map(n => <button key={n.id} onClick={() => {window.history.pushState(null, '', '#' + n.id); setActive(n.id)}}><n.icon size={24}/><span>{n.label}</span><ChevronRight size={16}/></button>)}</section></>}
+        </section><h2 className="workspace-directory-title">Explore the city workspaces</h2><section className="workspace-launcher">{navigation.filter(n => n.id !== 'overview').map(n => <button key={n.id} onClick={() => {window.history.pushState(null, '', '#' + n.id); activateWorkspace(n.id)}}><n.icon size={24}/><span>{n.label}</span><ChevronRight size={16}/></button>)}</section></>}
         {active === 'city-map' && <section id="city-map" className="panel map-panel">
           <div className="panel-heading">
             <div>
@@ -495,7 +500,7 @@ function App() {
           </div>
         </section>}
 
-        {relatedWorkspaces[active] && <section className="panel" aria-label="Related research workspaces"><h3>Related research workspaces</h3><p>Explore complementary evidence. Each workspace retains its own data scope and assumptions.</p><div className="workspace-launcher">{navigation.filter(n=>relatedWorkspaces[active].includes(n.id)).map(n=><button key={n.id} onClick={()=>{window.history.pushState(null,'','#'+n.id);setActive(n.id)}}><n.icon size={20}/><span>{n.label}</span><ChevronRight size={16}/></button>)}</div></section>}
+        {relatedWorkspaces[active] && <section className="panel" aria-label="Related research workspaces"><h3>Related research workspaces</h3><p>Explore complementary evidence. Each workspace retains its own data scope and assumptions.</p><div className="workspace-launcher">{navigation.filter(n=>relatedWorkspaces[active].includes(n.id)).map(n=><button key={n.id} onClick={()=>{window.history.pushState(null,'','#'+n.id);activateWorkspace(n.id)}}><n.icon size={20}/><span>{n.label}</span><ChevronRight size={16}/></button>)}</div></section>}
         <footer>
           <strong>UrbanTwin AI</strong>
           <span>Urban research and planning platform</span>
@@ -523,6 +528,7 @@ function App() {
 }
 
 export default App
+
 
 
 
