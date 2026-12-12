@@ -147,6 +147,7 @@ function App() {
   const switcher = useRef<HTMLDialogElement>(null)
   const [workspaceSearchOpen, setWorkspaceSearchOpen] = useState(false)
   const [workspaceQuery, setWorkspaceQuery] = useState('')
+  const [workspaceSelection, setWorkspaceSelection] = useState(0)
   useEffect(() => {
     const sync = () => setActive(navigation.find(n => n.id === window.location.hash.slice(1))?.id ?? 'overview')
     window.addEventListener('hashchange', sync)
@@ -165,6 +166,7 @@ function App() {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault()
         setWorkspaceQuery('')
+        setWorkspaceSelection(0)
         setWorkspaceSearchOpen(true)
       }
     }
@@ -230,6 +232,13 @@ function App() {
   }, [])
 
   const operational = health.toLowerCase() === 'healthy'
+  const workspaceResults = navigation.filter(item => item.label.toLowerCase().includes(workspaceQuery.trim().toLowerCase()))
+
+  function openWorkspace(id: string) {
+    if (window.location.hash !== `#${id}`) window.history.pushState(null, '', `#${id}`)
+    setActive(id)
+    setWorkspaceSearchOpen(false)
+  }
 
   return (
     <div data-theme={theme} className={`dashboard ${collapsed ? 'collapsed' : ''}`}>
@@ -295,7 +304,7 @@ function App() {
             {navigation.find(n => n.id === active)?.label}
           </div>
 
-          <div className="topbar-actions"><button type="button" className="workspace-search-trigger" aria-haspopup="dialog" aria-controls="workspace-switcher" aria-expanded={workspaceSearchOpen} onClick={() => { setWorkspaceQuery(''); setWorkspaceSearchOpen(true) }}><Search size={16}/><span>Find a workspace</span><kbd>⌘ / Ctrl K</kbd></button><button type="button" className="theme-toggle" aria-label="Dark mode" aria-pressed={theme === 'dark'} onClick={() => setTheme(t => t === 'dark' ? 'light' : 'dark')}>{theme === 'dark' ? <Sun size={18}/> : <Moon size={18}/>}<span>{theme === 'dark' ? 'Light mode' : 'Dark mode'}</span></button><div className="location">
+          <div className="topbar-actions"><button type="button" className="workspace-search-trigger" aria-haspopup="dialog" aria-controls="workspace-switcher" aria-expanded={workspaceSearchOpen} onClick={() => { setWorkspaceQuery(''); setWorkspaceSelection(0); setWorkspaceSearchOpen(true) }}><Search size={16}/><span>Find a workspace</span><kbd>⌘ / Ctrl K</kbd></button><button type="button" className="theme-toggle" aria-label="Dark mode" aria-pressed={theme === 'dark'} onClick={() => setTheme(t => t === 'dark' ? 'light' : 'dark')}>{theme === 'dark' ? <Sun size={18}/> : <Moon size={18}/>}<span>{theme === 'dark' ? 'Light mode' : 'Dark mode'}</span></button><div className="location">
             <MapPin size={15}/>
             {city?.name ?? 'Nagpur'}, India
           </div></div>
@@ -476,14 +485,18 @@ function App() {
       </main>
       <dialog id="workspace-switcher" ref={switcher} className="workspace-switcher" aria-labelledby="workspace-switcher-title" onClose={() => setWorkspaceSearchOpen(false)} onClick={event => { if (event.target === event.currentTarget) setWorkspaceSearchOpen(false) }}>
         <div className="workspace-switcher-heading"><div><span className="eyebrow">URBANTWIN AI</span><h2 id="workspace-switcher-title">Find a workspace</h2></div><button type="button" className="workspace-switcher-close" aria-label="Close workspace search" onClick={() => setWorkspaceSearchOpen(false)}><X size={18}/></button></div>
-        <label className="workspace-switcher-input"><Search size={18}/><span className="visually-hidden">Search workspaces</span><input autoFocus type="search" value={workspaceQuery} onChange={event => setWorkspaceQuery(event.target.value)} placeholder="Search by workspace name" /></label>
-        <div className="workspace-switcher-results" aria-label="Matching workspaces">
-          {navigation.filter(item => item.label.toLowerCase().includes(workspaceQuery.trim().toLowerCase())).map(item => {
+        <label className="workspace-switcher-input"><Search size={18}/><span className="visually-hidden">Search workspaces</span><input autoFocus type="search" role="combobox" aria-autocomplete="list" aria-expanded={workspaceSearchOpen} aria-controls="workspace-search-results" aria-activedescendant={workspaceResults[workspaceSelection] ? `workspace-option-${workspaceResults[workspaceSelection].id}` : undefined} value={workspaceQuery} onChange={event => { setWorkspaceQuery(event.target.value); setWorkspaceSelection(0) }} onKeyDown={event => {
+          if (event.key === 'ArrowDown' && workspaceResults.length) { event.preventDefault(); setWorkspaceSelection(index => Math.min(index + 1, workspaceResults.length - 1)) }
+          if (event.key === 'ArrowUp' && workspaceResults.length) { event.preventDefault(); setWorkspaceSelection(index => Math.max(index - 1, 0)) }
+          if (event.key === 'Enter' && workspaceResults[workspaceSelection]) { event.preventDefault(); openWorkspace(workspaceResults[workspaceSelection].id) }
+        }} placeholder="Search by workspace name" /></label>
+        <div id="workspace-search-results" className="workspace-switcher-results" role="listbox" aria-label="Matching workspaces">
+          {workspaceResults.map((item, index) => {
             const Icon = item.icon
-            return <button type="button" key={item.id} aria-current={item.id === active ? 'page' : undefined} onClick={() => { if (window.location.hash !== `#${item.id}`) window.history.pushState(null, '', `#${item.id}`); setActive(item.id); setWorkspaceSearchOpen(false) }}><Icon size={19}/><span>{item.label}</span>{item.id === active ? <small>Current</small> : <ChevronRight size={16}/>}</button>
+            return <button type="button" role="option" tabIndex={-1} id={`workspace-option-${item.id}`} key={item.id} aria-selected={index === workspaceSelection} onMouseMove={() => setWorkspaceSelection(index)} onClick={() => openWorkspace(item.id)}><Icon size={19}/><span>{item.label}</span>{item.id === active ? <small>Current</small> : <ChevronRight size={16}/>}</button>
           })}
-          {navigation.every(item => !item.label.toLowerCase().includes(workspaceQuery.trim().toLowerCase())) && <p className="workspace-switcher-empty" role="status">No workspace matches “{workspaceQuery}”.</p>}
         </div>
+        {!workspaceResults.length && <p className="workspace-switcher-empty" role="status">No workspace matches “{workspaceQuery}”.</p>}
         <div className="workspace-switcher-hint"><span><kbd>Esc</kbd> to close</span><span>Search all {navigation.length} workspaces</span></div>
       </dialog>
     </div>
