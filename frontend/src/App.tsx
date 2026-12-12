@@ -148,6 +148,12 @@ function App() {
   const [workspaceSearchOpen, setWorkspaceSearchOpen] = useState(false)
   const [workspaceQuery, setWorkspaceQuery] = useState('')
   const [workspaceSelection, setWorkspaceSelection] = useState(0)
+  const [recentWorkspaceIds, setRecentWorkspaceIds] = useState<string[]>(() => {
+    try {
+      const saved: unknown = JSON.parse(localStorage.getItem('urbantwin-recent-workspaces') ?? '[]')
+      return Array.isArray(saved) ? saved.filter((id: unknown): id is string => typeof id === 'string' && navigation.some(item => item.id === id)).slice(0, 5) : []
+    } catch { return [] }
+  })
   useEffect(() => {
     const sync = () => setActive(navigation.find(n => n.id === window.location.hash.slice(1))?.id ?? 'overview')
     window.addEventListener('hashchange', sync)
@@ -155,6 +161,13 @@ function App() {
     return () => { window.removeEventListener('hashchange', sync); window.removeEventListener('popstate', sync) }
   }, [])
   useEffect(() => { workspace.current?.scrollTo({top: 0, behavior: 'instant'}); window.scrollTo({top: 0, behavior: 'instant'}) }, [active])
+  useEffect(() => {
+    setRecentWorkspaceIds(previous => {
+      const next = [active, ...previous.filter(id => id !== active)].slice(0, 5)
+      try { localStorage.setItem('urbantwin-recent-workspaces', JSON.stringify(next)) } catch { /* storage unavailable */ }
+      return next
+    })
+  }, [active])
   useEffect(() => {
     const dialog = switcher.current
     if (!dialog) return
@@ -232,7 +245,13 @@ function App() {
   }, [])
 
   const operational = health.toLowerCase() === 'healthy'
-  const workspaceResults = navigation.filter(item => item.label.toLowerCase().includes(workspaceQuery.trim().toLowerCase()))
+  const workspaceResults = navigation
+    .filter(item => item.label.toLowerCase().includes(workspaceQuery.trim().toLowerCase()))
+    .sort((left, right) => {
+      const leftRecent = recentWorkspaceIds.indexOf(left.id)
+      const rightRecent = recentWorkspaceIds.indexOf(right.id)
+      return (leftRecent < 0 ? Number.MAX_SAFE_INTEGER : leftRecent) - (rightRecent < 0 ? Number.MAX_SAFE_INTEGER : rightRecent)
+    })
 
   function openWorkspace(id: string) {
     if (window.location.hash !== `#${id}`) window.history.pushState(null, '', `#${id}`)
@@ -493,16 +512,17 @@ function App() {
         <div id="workspace-search-results" className="workspace-switcher-results" role="listbox" aria-label="Matching workspaces">
           {workspaceResults.map((item, index) => {
             const Icon = item.icon
-            return <button type="button" role="option" tabIndex={-1} id={`workspace-option-${item.id}`} key={item.id} aria-selected={index === workspaceSelection} onMouseMove={() => setWorkspaceSelection(index)} onClick={() => openWorkspace(item.id)}><Icon size={19}/><span>{item.label}</span>{item.id === active ? <small>Current</small> : <ChevronRight size={16}/>}</button>
+            return <button type="button" role="option" tabIndex={-1} id={`workspace-option-${item.id}`} key={item.id} aria-selected={index === workspaceSelection} onMouseMove={() => setWorkspaceSelection(index)} onClick={() => openWorkspace(item.id)}><Icon size={19}/><span>{item.label}</span>{item.id === active ? <small>Current</small> : recentWorkspaceIds.includes(item.id) ? <small>Recent</small> : <ChevronRight size={16}/>}</button>
           })}
         </div>
         {!workspaceResults.length && <p className="workspace-switcher-empty" role="status">No workspace matches “{workspaceQuery}”.</p>}
-        <div className="workspace-switcher-hint"><span><kbd>Esc</kbd> to close</span><span>Search all {navigation.length} workspaces</span></div>
+        <div className="workspace-switcher-hint"><span><kbd>Esc</kbd> to close</span><span>Recent visits are saved in this browser</span></div>
       </dialog>
     </div>
   )
 }
 
 export default App
+
 
 
