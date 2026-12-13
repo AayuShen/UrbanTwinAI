@@ -135,7 +135,7 @@ class WeatherService(AirQualityService):
             raise ValueError('Invalid time')
         fields = {'temperature_2m': ('°C', -100, 70), 'relative_humidity_2m': ('%', 0, 100),
                   'wind_speed_10m': ('km/h', 0, 500), 'wind_direction_10m': ('°', 0, 360),
-                  'precipitation': ('mm', 0, 1000)}
+                  'precipitation': ('mm', 0, 1000), 'precipitation_next_1h_mm': ('mm', 0, 1000)}
         values, units = {}, {}
         for key, (unit, low, high) in fields.items():
             value = current.get(key)
