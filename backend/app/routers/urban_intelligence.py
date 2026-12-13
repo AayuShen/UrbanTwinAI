@@ -73,7 +73,6 @@ def environment_traffic(
         ],
     }
 
-\n
 @router.get("/road-exposure")
 def road_exposure(
     longitude: float = Query(79.0882, ge=-180, le=180),
