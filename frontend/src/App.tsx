@@ -258,10 +258,12 @@ function App() {
       return (leftRecent < 0 ? Number.MAX_SAFE_INTEGER : leftRecent) - (rightRecent < 0 ? Number.MAX_SAFE_INTEGER : rightRecent)
     })
 
+  const selectedWorkspaceId = workspaceResults[workspaceSelection]?.id
+
   useEffect(() => {
-    if (!workspaceSearchOpen) return
-    document.getElementById(`workspace-option-${workspaceResults[workspaceSelection]?.id ?? ''}`)?.scrollIntoView({ block: 'nearest' })
-  }, [workspaceSearchOpen, workspaceSelection, workspaceResults])
+    if (!workspaceSearchOpen || !selectedWorkspaceId) return
+    document.getElementById(`workspace-option-${selectedWorkspaceId}`)?.scrollIntoView({ block: 'nearest' })
+  }, [workspaceSearchOpen, selectedWorkspaceId])
 
   function openWorkspace(id: string) {
     if (window.location.hash !== `#${id}`) window.history.pushState(null, '', `#${id}`)
