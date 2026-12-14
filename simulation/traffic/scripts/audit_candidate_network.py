@@ -21,13 +21,14 @@ def load_roads(path):
                 float(element.attrib["lat"]),
                 float(element.attrib["lon"]),
             )
+            element.clear()
         elif element.tag == "way":
             tags = {tag.attrib.get("k"): tag.attrib.get("v") for tag in element.findall("tag")}
             if tags.get("highway"):
                 refs = [nd.attrib["ref"] for nd in element.findall("nd")]
                 if len(refs) >= 2:
                     roads.append((element.attrib["id"], refs))
-        element.clear()
+            element.clear()
     if not nodes or not roads:
         raise ValueError(f"No usable OSM road network found in {path}")
     return nodes, roads
