@@ -58,14 +58,14 @@ def nearest_road(site, nodes, roads):
     nearest_way_id = None
     missing_node_refs = 0
     for way_id, refs in roads:
-        coords = []
-        for ref in refs:
-            point = nodes.get(ref)
-            if point is None:
-                missing_node_refs += 1
+        missing_node_refs += sum(ref not in nodes for ref in refs)
+        for first_ref, second_ref in zip(refs, refs[1:]):
+            first = nodes.get(first_ref)
+            second = nodes.get(second_ref)
+            if first is None or second is None:
                 continue
-            coords.append(local_xy(*point, site))
-        for a, b in zip(coords, coords[1:]):
+            a = local_xy(*first, site)
+            b = local_xy(*second, site)
             distance = point_to_segment_distance_m(a, b)
             if nearest_m is None or distance < nearest_m:
                 nearest_m = distance
@@ -115,6 +115,8 @@ def main():
     candidate_nearest, candidate_way, candidate_missing = nearest_road(
         site, candidate_nodes, candidate_roads
     )
+    if baseline_nearest is None or candidate_nearest is None:
+        raise ValueError("Could not measure a complete road segment for both OSM files")
     report = {
         "status": "candidate_screening_only",
         "site": {"latitude": site[0], "longitude": site[1]},
