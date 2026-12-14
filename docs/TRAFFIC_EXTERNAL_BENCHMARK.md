@@ -87,6 +87,7 @@ The iRASTE report includes classified traffic-volume counts from 12-hour videogr
 Sources: [Table 3.1](https://www.inai.ai/img/docs/iraste-nagpur/iRASATE-Detailed-Report.pdf#page=50), [Table 4.4](https://www.inai.ai/img/docs/iraste-nagpur/iRASATE-Detailed-Report.pdf#page=105), and [Table 4.6](https://www.inai.ai/img/docs/iraste-nagpur/iRASATE-Detailed-Report.pdf#page=106).
 
 These are historical survey summaries, not a downloadable interval feed. The 12-hour totals and two aggregate peak-hour values may support a coarse demand-plausibility check after the source tables are extracted and their site coverage and counting denominators are checked. They do not provide five-minute observations, direction-specific road-segment speeds, or independent validation of the five-minute forecast.
+
 ## Future Calibration
 
 - Obtain timestamped road-level traffic observations.
