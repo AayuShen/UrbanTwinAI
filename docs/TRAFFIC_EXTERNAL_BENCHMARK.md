@@ -79,6 +79,7 @@ A read-only audit of `frontend/public/data/traffic_roads.geojson` found 2,811 ma
 | All classes | 2,811 | 475 | 89 |
 
 The 80 km/h value is an audit threshold only, not a recommended or legal speed. The tag count includes nonempty OSM values and does not establish that each value is numeric, current, or applicable to the simulated direction. These flags identify records for manual source review; they do not validate the underlying road speeds. The audit is reproducible with [`audit_road_speeds.py`](../simulation/traffic/scripts/audit_road_speeds.py). Experimental class caps in [`calibrate_reference_speeds.py`](../simulation/traffic/scripts/calibrate_reference_speeds.py) must remain separate from the baseline until independently checked against local evidence.
+
 ## Future Calibration
 
 - Obtain timestamped road-level traffic observations.
