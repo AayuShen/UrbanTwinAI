@@ -8,7 +8,7 @@ This CSV contains the 26 cycle rows reported for Approach 1 at Mhalgi Nagar Squa
 - `approach_demand_veh_per_hour`: approach demand rate reported for that cycle, in vehicles per hour. These values are not raw vehicle counts per cycle.
 - `average_delay_s_per_pce`: average delay reported in seconds per passenger-car equivalent (PCE).
 
-The selected approach had a 32-second green phase. The paper identifies the site at 21.10766° N, 79.11961° E. Survey date is not specified in the paper. The data can inform a future local intersection study, but the site is outside the current mapped traffic-network extent, so it is not a validation set for the current simulation.
+The selected approach had a 32-second green phase. The iRASTE Nagpur report lists the site at 21.10766° N, 79.11961° E (Table 4.4, [PDF page 105](https://www.inai.ai/img/docs/iraste-nagpur/iRASATE-Detailed-Report.pdf#page=105)). Survey date is not specified in the paper. The data can inform a future local intersection study, but the site is outside the current mapped traffic-network extent, so it is not a validation set for the current simulation.
 
 ## Source and reuse
 
