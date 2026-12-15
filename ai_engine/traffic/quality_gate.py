@@ -118,7 +118,15 @@ def _audit_evaluation_section(
     if len(class_f1) == 4:
         accuracy = sum(matrix[label][label] for label in range(4)) / total if total else 0.0
         macro_f1 = sum(class_f1) / 4
-        balanced_accuracy = sum(class_recall) / 4
+        supported_recalls = [
+            recall for recall, support in zip(class_recall, row_totals)
+            if support > 0
+        ]
+        balanced_accuracy = (
+            sum(supported_recalls) / len(supported_recalls)
+            if supported_recalls else 0.0
+        )
+        macro_recall = sum(class_recall) / 4
         for metric, expected in (
             ("accuracy", accuracy),
             ("macro_f1", macro_f1),
@@ -131,7 +139,7 @@ def _audit_evaluation_section(
         if isinstance(macro_report, dict):
             for metric, expected in (
                 ("precision", sum(class_precision) / 4),
-                ("recall", balanced_accuracy),
+                ("recall", macro_recall),
                 ("f1-score", macro_f1),
             ):
                 if not _matches(macro_report.get(metric), expected):
