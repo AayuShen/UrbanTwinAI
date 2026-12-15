@@ -44,6 +44,15 @@ def _matches(value: Any, expected: float) -> bool:
     return _valid_metric(value) and abs(value - expected) <= 1e-6
 
 
+def _valid_confusion_matrix(matrix: Any) -> bool:
+    return (
+        isinstance(matrix, list)
+        and len(matrix) == 4
+        and all(isinstance(row, list) and len(row) == 4 for row in matrix)
+        and all(_valid_count(value) for row in matrix for value in row)
+    )
+
+
 def _audit_evaluation_section(
     name: str,
     section: dict[str, Any],
