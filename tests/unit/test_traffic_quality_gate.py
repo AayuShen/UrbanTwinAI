@@ -51,3 +51,33 @@ def test_gate_rejects_missing_scenario_metrics():
 
     assert result["status"] == "failed"
     assert any("required scenarios are missing: night" in failure for failure in result["failures"])
+
+
+def test_gate_rejects_confusion_matrix_record_mismatch():
+    report = copy.deepcopy(current_evaluation())
+    report["scenarios"]["night"]["confusion_matrix"][0][0] += 1
+
+    result = evaluate_promotion(report)
+
+    assert result["status"] == "failed"
+    assert "night confusion matrix total does not match records" in result["failures"]
+
+
+def test_gate_rejects_class_scores_inconsistent_with_confusion_matrix():
+    report = copy.deepcopy(current_evaluation())
+    report["overall"]["class_report"]["1"]["precision"] = 0.99
+
+    result = evaluate_promotion(report)
+
+    assert result["status"] == "failed"
+    assert any("overall class 1 precision disagrees" in failure for failure in result["failures"])
+
+
+def test_gate_rejects_scenario_counts_that_do_not_sum_to_overall():
+    report = copy.deepcopy(current_evaluation())
+    report["scenarios"]["night"]["records"] -= 1
+
+    result = evaluate_promotion(report)
+
+    assert result["status"] == "failed"
+    assert "scenario record totals do not match overall records" in result["failures"]
