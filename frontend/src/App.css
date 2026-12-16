@@ -1241,7 +1241,7 @@ footer {
 /* Map-first architectural studio */
 .spatial-studio { display:grid; grid-template-columns:minmax(220px,280px) minmax(0,1fr); gap:20px; align-items:start; }
 .spatial-tools { min-width:0; display:grid; gap:12px; }
-.spatial-tools .advanced-controls { margin:0; padding:14px; }
+.spatial-tools .advanced-controls { display:block; margin:0; padding:14px; }
 .spatial-tools .advanced-controls label { display:block; margin-block:10px; }
 .spatial-tools input:not([type=checkbox]), .spatial-tools select { max-width:100%; box-sizing:border-box; }
 .spatial-canvas { min-width:0; }
