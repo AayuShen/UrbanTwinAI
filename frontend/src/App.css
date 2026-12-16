@@ -833,7 +833,7 @@ footer {
   }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 1100px) {
   .analytics-metrics {
     grid-template-columns: 1fr;
   }
