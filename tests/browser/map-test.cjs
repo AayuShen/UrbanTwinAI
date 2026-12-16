@@ -189,28 +189,6 @@ const assert = require('node:assert/strict');
       path: '04-city-3d.png'
     });
 
-    await map.getByRole('button', {
-      name: '2D Map',
-      exact: true
-    }).click();
-
-    await map.locator('.leaflet-container').waitFor({
-      state: 'visible'
-    });
-
-    console.log("PASS: Return to 2D map");
-
-    assert.equal(
-      await map.locator('.maplibregl-canvas').count(),
-      0
-    );
-
-    console.log("PASS: 3D canvas removed");
-
-    console.log("JavaScript errors:", errors);
-
-    assert.equal(errors.length, 0);
-
     for (const width of [320, 390, 600, 1024, 1440]) {
       await page.setViewportSize({ width, height: 844 });
 
@@ -234,6 +212,28 @@ const assert = require('node:assert/strict');
     }
 
     await page.setViewportSize({ width: 1440, height: 900 });
+
+    await map.getByRole('button', {
+      name: '2D Map',
+      exact: true
+    }).click();
+
+    await map.locator('.leaflet-container').waitFor({
+      state: 'visible'
+    });
+
+    console.log("PASS: Return to 2D map");
+
+    assert.equal(
+      await map.locator('.maplibregl-canvas').count(),
+      0
+    );
+
+    console.log("PASS: 3D canvas removed");
+
+    console.log("JavaScript errors:", errors);
+
+    assert.equal(errors.length, 0);
 
     console.log("PASS: 3D map control tests completed");
 
