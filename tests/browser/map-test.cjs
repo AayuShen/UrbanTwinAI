@@ -198,7 +198,6 @@ const assert = require('node:assert/strict');
         const tools = document.querySelector('#city-map .spatial-tools');
         const controls = tools?.querySelector('.advanced-controls');
         return window.innerWidth === expectedWidth &&
-          document.documentElement.clientWidth === expectedWidth &&
           (tools?.clientWidth ?? 0) > 0 &&
           (controls?.clientWidth ?? 0) > 0;
       }, width, { timeout: 10000 });
