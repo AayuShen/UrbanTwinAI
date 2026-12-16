@@ -192,13 +192,27 @@ const assert = require('node:assert/strict');
     for (const width of [320, 390, 600, 1024, 1440]) {
       await page.setViewportSize({ width, height: 844 });
 
-      const spatialLayout = await map.locator('.spatial-tools').evaluate(element => ({
-        width: element.clientWidth,
-        scrollWidth: element.scrollWidth,
-        overflowingLabels: [...element.querySelectorAll('.advanced-controls label')]
-          .filter(label => label.scrollWidth > label.clientWidth + 1)
-          .map(label => label.textContent.trim().slice(0, 60))
-      }));
+      const spatialLayout = await map.locator('.spatial-tools').evaluate(element => {
+        const overflowingElements = [...element.querySelectorAll('*')]
+          .filter(node => node.scrollWidth > node.clientWidth + 1)
+          .map(node => ({
+            tag: node.tagName.toLowerCase(),
+            className: typeof node.className === 'string' ? node.className.slice(0, 80) : '',
+            width: node.clientWidth,
+            scrollWidth: node.scrollWidth,
+            text: node.textContent.trim().replace(/\\s+/g, ' ').slice(0, 90)
+          }))
+          .sort((a, b) => (b.scrollWidth - b.width) - (a.scrollWidth - a.width))
+          .slice(0, 12);
+        return {
+          width: element.clientWidth,
+          scrollWidth: element.scrollWidth,
+          overflowingLabels: [...element.querySelectorAll('.advanced-controls label')]
+            .filter(label => label.scrollWidth > label.clientWidth + 1)
+            .map(label => label.textContent.trim().slice(0, 60)),
+          overflowingElements
+        };
+      });
 
       assert.ok(
         spatialLayout.scrollWidth <= spatialLayout.width + 1,
