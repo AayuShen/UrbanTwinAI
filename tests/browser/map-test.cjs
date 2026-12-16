@@ -211,6 +211,30 @@ const assert = require('node:assert/strict');
 
     assert.equal(errors.length, 0);
 
+    for (const width of [320, 390, 600, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 844 });
+
+      const spatialLayout = await map.locator('.spatial-tools').evaluate(element => ({
+        width: element.clientWidth,
+        scrollWidth: element.scrollWidth,
+        overflowingLabels: [...element.querySelectorAll('.advanced-controls label')]
+          .filter(label => label.scrollWidth > label.clientWidth + 1)
+          .map(label => label.textContent.trim().slice(0, 60))
+      }));
+
+      assert.ok(
+        spatialLayout.scrollWidth <= spatialLayout.width + 1,
+        `Spatial controls overflow at ${width}px: ${JSON.stringify(spatialLayout)}`
+      );
+      assert.deepEqual(
+        spatialLayout.overflowingLabels,
+        [],
+        `Spatial control labels overflow at ${width}px`
+      );
+    }
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+
     console.log("PASS: 3D map control tests completed");
 
   } finally {
