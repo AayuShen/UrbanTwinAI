@@ -1560,6 +1560,7 @@ footer {
 /* Narrow spatial inspector controls must shrink with the panel, including nested flex/grid children. */
 @media (max-width: 600px) {
   .dashboard .spatial-tools :is(.advanced-controls,.building-search) { width:100%; min-width:0; max-width:100%; box-sizing:border-box; }
+  .dashboard .spatial-tools .advanced-controls { display:block; }
   .dashboard .spatial-tools .advanced-controls > *,
   .dashboard .spatial-tools .advanced-controls label { min-width:0; max-width:100%; box-sizing:border-box; }
   .dashboard .spatial-tools .advanced-controls label { flex:1 1 100%; width:100%; }
