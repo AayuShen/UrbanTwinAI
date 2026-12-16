@@ -833,7 +833,7 @@ footer {
   }
 }
 
-@media (max-width: 1100px) {
+@media (max-width: 600px) {
   .analytics-metrics {
     grid-template-columns: 1fr;
   }
@@ -1558,7 +1558,8 @@ footer {
 
 
 /* Narrow spatial inspector controls must shrink with the panel, including nested flex/grid children. */
-@media (max-width: 600px) {
+@media (max-width: 1100px) {
+  .dashboard .spatial-tools { width:100%; grid-template-columns:minmax(0,1fr); }
   .dashboard .spatial-tools :is(.advanced-controls,.building-search) { width:100%; min-width:0; max-width:100%; box-sizing:border-box; }
   .dashboard .spatial-tools .advanced-controls { display:block; }
   .dashboard .spatial-tools .advanced-controls > *,
